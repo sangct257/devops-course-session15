@@ -1,0 +1,23 @@
+pipeline {
+    agent any
+    stages {
+        stage('Validate Config') {
+            steps {
+                sh 'docker run --rm --entrypoint promtool -v ${PWD}:/etc/prometheus prom/prometheus:latest check config /etc/prometheus/prometheus.yml'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'docker restart prometheus'
+            }
+        }
+    }
+    post {
+        failure {
+            echo 'Kiểm tra cấu hình prometheus.yml thất bại! Đã hủy Deploy để bảo vệ hệ thống.'
+        }
+        success {
+            echo 'Cấu hình hợp lệ. Đã khởi động lại Prometheus thành công.'
+        }
+    }
+}

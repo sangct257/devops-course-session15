@@ -1,0 +1,11 @@
+groups:
+- name: CPU_Alerts
+  rules:
+  - alert: HighCPUUsage
+    expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High CPU usage detected on {{ $labels.instance }}"
+      description: "CPU usage has remained above 85% for 5 consecutive minutes (current value: {{ $value | humanize }}%)."
